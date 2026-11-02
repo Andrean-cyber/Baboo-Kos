@@ -16,6 +16,14 @@ const platformData = [
   { id: "mitra", label: "Mitra", desc: "Kerja sama", icon: FaHandshake },
 ] as const;
 
+const PLATFORM_PREFIX: Record<Platform, string> = {
+  tiktok: "tk_",
+  instagram: "ig_",
+  threads: "th_",
+  whatsapp: "wa_",
+  mitra: "mi_",
+};
+
 // DATA PAKET SESUAI RATECARD
 const tiktokPackages = [
   { id: "tk_supreme", name: "Supreme Rate", price: 1200000, desc: "Keep 4 Bulan" },
@@ -36,6 +44,8 @@ const otherPackages = {
   mitra: [{ id: "mi_main", name: "Mitra", price: 350000, desc: "WA channel permanen + Rekomendasi | Member 6 Bulan" }],
 };
 
+const allPackages = [...tiktokPackages, ...instagramPackages, ...otherPackages.threads, ...otherPackages.whatsapp, ...otherPackages.mitra];
+
 // DATA ADD ONS
 const addOns = [
   { id: "pin_7", name: "Pin Konten (7 Hari)", description: "Konten disematkan di profil selama 7 hari", price: 150000 },
@@ -45,19 +55,42 @@ const addOns = [
 ];
 
 // ==========================================================
-// KONFIGURASI PROMO
+// KONFIGURASI PROMO (otomatis mati setelah tanggal berakhir)
 // ==========================================================
-const PROMO_NAME = "Special Oktober";
-const PROMO_END = new Date("2026-11-01T00:00:00+07:00"); // berlaku s/d 31 Okt 2026, otomatis mati setelahnya
+type Promo = {
+  name: string;
+  start: Date | null; // null = langsung aktif; isi tanggal kalau mau dikunci sampai waktunya
+  end: Date; // eksklusif
+  minPurchase: number; // minimal pembelian untuk diskon dasar
+  minRate: number; // diskon dasar
+  bundleRate: number; // diskon tambahan bundling (TikTok + IG Feeds/Reels)
+  bonusMin?: number; // minimal belanja untuk 1 bonus gratis
+};
 
-// 1) Diskon Bundling: syarat minimal 1 TikTok + 1 IG (Feeds/Reels)
-const BUNDLE_DISCOUNT_RATE = 0.1;
-const BUNDLE_DISCOUNT_LABEL = "10%";
+const PROMOS: Promo[] = [
+  {
+    name: "Special November",
+    start: null, // aktif dari sekarang. Ganti ke new Date("2026-11-01T00:00:00+07:00") jika ingin mulai 1 Nov
+    end: new Date("2026-12-01T00:00:00+07:00"), // s/d 30 Nov 23:59 WIB
+    minPurchase: 500000,
+    minRate: 0.1,
+    bundleRate: 0.1,
+    bonusMin: 1000000,
+  },
+];
 
-// 2) Diskon pembelian minimal, berlaku untuk semua pembelian (tidak wajib bundling)
-const MIN_PURCHASE_AMOUNT = 450000;
-const MIN_PURCHASE_RATE = 0.05;
-const MIN_PURCHASE_LABEL = "5%";
+const BONUS_OPTIONS = [
+  { id: "bonus_story", name: "Free Story Instagram" },
+  { id: "bonus_wa", name: "Free WhatsApp Channel" },
+  { id: "bonus_tk_cabang", name: "Free TikTok Cabang Baboo Kos" },
+];
+
+// Asumsi yang bisa diubah di sini:
+const DISCOUNT_INCLUDES_ADDONS = true; // false = add-on tidak ikut dihitung/didiskon
+const BONUS_REQUIRES_BUNDLE = false; // true = bonus hanya untuk bundling
+const BONUS_INCLUSIVE = true; // true = tepat bonusMin sudah dapat (>=), false = harus lebih (>)
+
+const pct = (r: number) => `${Math.round(r * 100)}%`;
 // ==========================================================
 
 function StepCard({ step, title, children }: { step: number; title: string; children: React.ReactNode }) {
@@ -91,36 +124,32 @@ function SimulationContent() {
     return () => observer.disconnect();
   }, []);
 
+  // Jam berjalan agar promo otomatis ganti/mati tanpa refresh
+  const [now, setNow] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => setNow(new Date()), 60_000);
+    return () => clearInterval(t);
+  }, []);
+
   // STATES
   const [selectedPlatforms, setSelectedPlatforms] = useState<Platform[]>([]);
   const [selectedPackages, setSelectedPackages] = useState<string[]>([]);
   const [igStoryUpload, setIgStoryUpload] = useState<1 | 2 | 3>(1);
   const [selectedAddons, setSelectedAddons] = useState<string[]>([]);
+  const [selectedBonus, setSelectedBonus] = useState<string | null>(null);
 
   const formatPrice = (price: number) => new Intl.NumberFormat("id-ID").format(price);
 
-  // LOGIC: Toggle Platform
+  // LOGIC: Toggle Platform (tanpa side effect di dalam updater)
   const handlePlatformToggle = (platformId: Platform) => {
-    setSelectedPlatforms((prev) => {
-      if (prev.includes(platformId)) {
-        // hapus platform
-        setSelectedPackages((pkgs) =>
-          pkgs.filter((id) => {
-            if (platformId === "tiktok") return !id.startsWith("tk_");
-            if (platformId === "instagram") return !id.startsWith("ig_");
-            if (platformId === "threads") return !id.startsWith("th_");
-            if (platformId === "whatsapp") return !id.startsWith("wa_");
-            if (platformId === "mitra") return !id.startsWith("mi_");
-            return true;
-          }),
-        );
-
-        return prev.filter((x) => x !== platformId);
-      } else {
-        return [...prev, platformId];
-      }
-    });
+    if (selectedPlatforms.includes(platformId)) {
+      setSelectedPlatforms((prev) => prev.filter((x) => x !== platformId));
+      setSelectedPackages((pkgs) => pkgs.filter((id) => !id.startsWith(PLATFORM_PREFIX[platformId])));
+    } else {
+      setSelectedPlatforms((prev) => [...prev, platformId]);
+    }
   };
+
   // LOGIC: Toggle Package
   const handlePackageToggle = (pkgId: string) => {
     setSelectedPackages((prev) => (prev.includes(pkgId) ? prev.filter((id) => id !== pkgId) : [...prev, pkgId]));
@@ -134,58 +163,54 @@ function SimulationContent() {
     return 0;
   };
 
-  const subtotal = useMemo(() => {
-    let total = 0;
-    const allPackages = [...tiktokPackages, ...instagramPackages, ...otherPackages.threads, ...otherPackages.whatsapp, ...otherPackages.mitra];
+  const packagesSubtotal = useMemo(() => {
+    return selectedPackages.reduce((sum, id) => {
+      if (id === "ig_story") return sum + getStoryPrice(igStoryUpload);
+      return sum + (allPackages.find((p) => p.id === id)?.price ?? 0);
+    }, 0);
+  }, [selectedPackages, igStoryUpload]);
 
-    selectedPackages.forEach((id) => {
-      const pkg = allPackages.find((p) => p.id === id);
-      if (pkg) {
-        if (id === "ig_story") {
-          total += getStoryPrice(igStoryUpload);
-        } else {
-          total += pkg.price;
-        }
-      }
-    });
+  const addonsSubtotal = useMemo(() => {
+    return selectedAddons.reduce((sum, id) => sum + (addOns.find((a) => a.id === id)?.price ?? 0), 0);
+  }, [selectedAddons]);
 
-    selectedAddons.forEach((id) => {
-      const addon = addOns.find((a) => a.id === id);
-      if (addon) total += addon.price;
-    });
+  const subtotal = packagesSubtotal + addonsSubtotal;
 
-    return total;
-  }, [selectedPackages, selectedAddons, igStoryUpload]);
-
-  // Syarat Diskon Bundling: Minimal 1 TikTok + (1 IG Feeds ATAU Reels)
+  // Syarat Bundling: minimal 1 TikTok + (1 IG Feeds ATAU Reels)
   const hasTikTok = selectedPackages.some((id) => id.startsWith("tk_"));
   const hasIgMain = selectedPackages.includes("ig_feed") || selectedPackages.includes("ig_reels");
   const isBundle = hasTikTok && hasIgMain;
 
-  // Promo Oktober: Diskon Bundling 10% (jika bundling) + Diskon 5% (min. pembelian), keduanya dihitung dari subtotal
-  const isPromoActive = new Date() < PROMO_END;
+  const hasSelectedPackages = selectedPackages.length > 0;
 
-  const bundleDiscount = isPromoActive && isBundle ? subtotal * BUNDLE_DISCOUNT_RATE : 0;
-  const minPurchaseDiscount = isPromoActive && subtotal >= MIN_PURCHASE_AMOUNT ? subtotal * MIN_PURCHASE_RATE : 0;
+  // PROMO AKTIF (otomatis sesuai tanggal)
+  const activePromo = PROMOS.find((p) => (!p.start || now >= p.start) && now < p.end) ?? null;
+  const promoBase = DISCOUNT_INCLUDES_ADDONS ? subtotal : packagesSubtotal;
+  const canDiscount = !!activePromo && hasSelectedPackages;
+
+  const minPurchase = activePromo?.minPurchase ?? 0;
+  const minLabel = pct(activePromo?.minRate ?? 0);
+  const bundleLabel = pct(activePromo?.bundleRate ?? 0);
+
+  const bundleDiscount = canDiscount && isBundle ? Math.round(promoBase * activePromo!.bundleRate) : 0;
+  const minPurchaseDiscount = canDiscount && promoBase >= minPurchase ? Math.round(promoBase * activePromo!.minRate) : 0;
 
   const discount = bundleDiscount + minPurchaseDiscount;
   const total = subtotal - discount;
 
-  // Cek apakah ada paket yang dipilih
-  const hasSelectedPackages = selectedPackages.length > 0;
+  // BONUS GRATIS
+  const bonusMin = activePromo?.bonusMin;
+  const reachedBonusAmount = !!bonusMin && (BONUS_INCLUSIVE ? promoBase >= bonusMin : promoBase > bonusMin);
+  const bonusEligible = canDiscount && reachedBonusAmount && (!BONUS_REQUIRES_BUNDLE || isBundle);
+  const activeBonus = bonusEligible ? (BONUS_OPTIONS.find((b) => b.id === selectedBonus) ?? null) : null;
 
   // BUILD WHATSAPP MESSAGE
   const buildWA = () => {
     let message = "Halo Baboo Kos, saya ingin memesan paket promosi:\n\n";
 
-    const allPackages = [...tiktokPackages, ...instagramPackages, ...otherPackages.threads, ...otherPackages.whatsapp, ...otherPackages.mitra];
-
     // === DETAIL PER PLATFORM ===
     selectedPlatforms.forEach((platform) => {
-      const prefix = platform === "tiktok" ? "tk_" : platform === "instagram" ? "ig_" : platform === "threads" ? "th_" : platform === "whatsapp" ? "wa_" : "mi_";
-
-      const platformPackages = selectedPackages.filter((id) => id.startsWith(prefix));
-
+      const platformPackages = selectedPackages.filter((id) => id.startsWith(PLATFORM_PREFIX[platform]));
       if (platformPackages.length === 0) return;
 
       message += `*${platform.toUpperCase()}*\n`;
@@ -195,8 +220,7 @@ function SimulationContent() {
         if (!pkg) return;
 
         if (id === "ig_story") {
-          const price = getStoryPrice(igStoryUpload);
-          message += `- ${pkg.name} (${igStoryUpload}x Upload) = Rp${formatPrice(price)}\n`;
+          message += `- ${pkg.name} (${igStoryUpload}x Upload) = Rp${formatPrice(getStoryPrice(igStoryUpload))}\n`;
         } else {
           message += `- ${pkg.name} = Rp${formatPrice(pkg.price)}\n`;
         }
@@ -208,25 +232,30 @@ function SimulationContent() {
     // === ADD ONS ===
     if (selectedAddons.length > 0) {
       message += "*ADD ON*\n";
-
       selectedAddons.forEach((id) => {
         const addon = addOns.find((a) => a.id === id);
         if (!addon) return;
         message += `- ${addon.name} = Rp${formatPrice(addon.price)}\n`;
       });
-
       message += "\n";
     }
 
     // === TOTAL SECTION ===
     message += `Subtotal: Rp${formatPrice(subtotal)}\n`;
 
-    if (bundleDiscount > 0) {
-      message += `Diskon Bundling (${BUNDLE_DISCOUNT_LABEL}): -Rp${formatPrice(bundleDiscount)}\n`;
+    if (activePromo && discount > 0) {
+      message += `Promo: ${activePromo.name}\n`;
     }
-
+    if (bundleDiscount > 0) {
+      message += `Diskon Bundling (${bundleLabel}): -Rp${formatPrice(bundleDiscount)}\n`;
+    }
     if (minPurchaseDiscount > 0) {
-      message += `Diskon ${MIN_PURCHASE_LABEL} (min. Rp${formatPrice(MIN_PURCHASE_AMOUNT)}): -Rp${formatPrice(minPurchaseDiscount)}\n`;
+      message += `Diskon ${minLabel} (min. Rp${formatPrice(minPurchase)}): -Rp${formatPrice(minPurchaseDiscount)}\n`;
+    }
+    if (activeBonus) {
+      message += `Bonus Gratis: ${activeBonus.name}\n`;
+    } else if (bonusEligible) {
+      message += `Bonus Gratis: (belum dipilih)\n`;
     }
 
     message += `Total Estimasi: *Rp${formatPrice(total)}*`;
@@ -419,14 +448,23 @@ function SimulationContent() {
               })}
             </div>
 
-            <div className="flex items-center gap-2 bg-[#F6F8F3] p-3 border border-[#E3EBCB] rounded-lg">
-              <Info size={16} className="text-[#495C29] shrink-0" />
-              <p className="text-[11px] text-zinc-600 md:text-xs">
-                <span className="font-bold">{PROMO_NAME}:</span> paket bundling endorse TikTok + Instagram (Reels/Feeds) dapat{" "}
-                <span className="font-bold">Diskon Bundling {BUNDLE_DISCOUNT_LABEL}</span>, ditambah{" "}
-                <span className="font-bold">Diskon {MIN_PURCHASE_LABEL}</span> untuk pembelian minimal Rp{formatPrice(MIN_PURCHASE_AMOUNT)}.
-              </p>
-            </div>
+            {/* BANNER PROMO (hanya tampil saat promo aktif) */}
+            {activePromo && (
+              <div className="flex items-center gap-2 bg-[#F6F8F3] p-3 border border-[#E3EBCB] rounded-lg">
+                <Info size={16} className="text-[#495C29] shrink-0" />
+                <p className="text-[11px] text-zinc-600 md:text-xs">
+                  <span className="font-bold">{activePromo.name}:</span> diskon <span className="font-bold">{minLabel}</span> untuk pembelian minimal Rp{formatPrice(minPurchase)}, ditambah{" "}
+                  <span className="font-bold">{bundleLabel}</span> untuk bundling TikTok + Instagram (Reels/Feeds)
+                  {bonusMin && (
+                    <>
+                      {" "}
+                      dan <span className="font-bold">bonus gratis 1 pilihan</span> untuk belanja {BONUS_INCLUSIVE ? "minimal" : "di atas"} Rp{formatPrice(bonusMin)}
+                    </>
+                  )}
+                  . S&amp;K berlaku.
+                </p>
+              </div>
+            )}
           </StepCard>
         </div>
 
@@ -538,16 +576,53 @@ function SimulationContent() {
               <div className="flex items-start gap-2 bg-[#F3C546]/15 mt-4 p-3 border border-[#F3C546]/40 rounded-lg">
                 <Gift size={16} className="text-[#F3C546] shrink-0 mt-0.5" />
                 <p className="font-bold text-[#F3C546] text-[11px] leading-relaxed">
-                  Diskon {MIN_PURCHASE_LABEL} tercapai! Hemat Rp{formatPrice(minPurchaseDiscount)}
+                  Diskon {minLabel} tercapai! Hemat Rp{formatPrice(minPurchaseDiscount)}
                 </p>
               </div>
             )}
 
             {/* HINT MENUJU DISKON */}
-            {isPromoActive && hasSelectedPackages && subtotal < MIN_PURCHASE_AMOUNT && (
+            {canDiscount && promoBase < minPurchase && (
               <p className="mt-4 text-[10px] text-white/60 text-center">
-                Tambah belanja Rp{formatPrice(MIN_PURCHASE_AMOUNT - subtotal)} lagi untuk dapat diskon {MIN_PURCHASE_LABEL}!
+                Tambah belanja Rp{formatPrice(minPurchase - promoBase)} lagi untuk dapat diskon {minLabel}!
               </p>
+            )}
+
+            {/* HINT MENUJU BONUS */}
+            {canDiscount && !!bonusMin && !reachedBonusAmount && promoBase >= minPurchase && (
+              <p className="mt-4 text-[10px] text-white/60 text-center">
+                Tambah belanja Rp{formatPrice(bonusMin - promoBase + (BONUS_INCLUSIVE ? 0 : 1))} lagi untuk dapat 1 bonus gratis!
+              </p>
+            )}
+            {canDiscount && !!bonusMin && reachedBonusAmount && BONUS_REQUIRES_BUNDLE && !isBundle && (
+              <p className="mt-4 text-[10px] text-white/60 text-center">Bonus gratis khusus bundling TikTok + Instagram (Reels/Feeds).</p>
+            )}
+
+            {/* PILIH BONUS GRATIS */}
+            {bonusEligible && (
+              <div className="mt-4 p-3 border border-[#F3C546]/40 bg-[#F3C546]/15 rounded-lg">
+                <p className="flex items-center gap-2 mb-2 font-bold text-[#F3C546] text-[11px]">
+                  <Gift size={16} /> Selamat! Pilih 1 bonus gratis
+                </p>
+                <div className="space-y-2">
+                  {BONUS_OPTIONS.map((b) => {
+                    const active = selectedBonus === b.id;
+                    return (
+                      <button
+                        key={b.id}
+                        onClick={() => setSelectedBonus(b.id)}
+                        className={cn(
+                          "flex items-center gap-2 px-3 py-2 border rounded-lg w-full text-left text-xs transition-all",
+                          active ? "border-[#F3C546] bg-[#F3C546] text-zinc-900 font-bold" : "border-white/20 text-white/80 hover:border-white/40",
+                        )}
+                      >
+                        {active ? <CheckSquare size={14} /> : <Square size={14} />}
+                        {b.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             )}
 
             <div className="my-6 border-white/20 border-t" />
@@ -559,14 +634,20 @@ function SimulationContent() {
               </div>
               {bundleDiscount > 0 && (
                 <div className="flex justify-between text-[#B3CF58]">
-                  <span>Diskon Bundling ({BUNDLE_DISCOUNT_LABEL})</span>
+                  <span>Diskon Bundling ({bundleLabel})</span>
                   <span className="font-bold">- Rp{formatPrice(bundleDiscount)}</span>
                 </div>
               )}
               {minPurchaseDiscount > 0 && (
                 <div className="flex justify-between text-[#B3CF58]">
-                  <span>Diskon {MIN_PURCHASE_LABEL}</span>
+                  <span>Diskon {minLabel}</span>
                   <span className="font-bold">- Rp{formatPrice(minPurchaseDiscount)}</span>
+                </div>
+              )}
+              {activeBonus && (
+                <div className="flex justify-between text-[#F3C546]">
+                  <span>Bonus</span>
+                  <span className="font-bold text-right">{activeBonus.name}</span>
                 </div>
               )}
             </div>

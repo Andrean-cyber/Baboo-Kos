@@ -15,7 +15,7 @@ const WIDGET_WIDTH = 168; // lebar widget
 
 // ⚠️ Ganti angka ini sesuai dimensi ASLI file promo.webp kamu (lebar x tinggi).
 // Ini penting supaya gambar tidak "letterbox" dan menyisakan area kosong putih.
-const IMAGE_NATURAL_WIDTH = 400;
+const IMAGE_NATURAL_WIDTH = 700;
 const IMAGE_NATURAL_HEIGHT = 630;
 const WIDGET_HEIGHT = Math.round(
   WIDGET_WIDTH * (IMAGE_NATURAL_HEIGHT / IMAGE_NATURAL_WIDTH),
@@ -151,7 +151,7 @@ export default function PopUpPromo() {
           draggable={false}
         >
           <Image
-            src="/pop-up-promo-oktober.webp"
+            src="/promo-popup-nov.png"
             alt="Promo"
             width={IMAGE_NATURAL_WIDTH}
             height={IMAGE_NATURAL_HEIGHT}
