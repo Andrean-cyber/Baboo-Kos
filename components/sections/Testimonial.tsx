@@ -18,8 +18,8 @@ export default function Testimonial() {
   const [activeIndex, setActiveIndex] = useState(9);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
-  const properties = Array.from({ length: 15 }).map((_, i) => ({
-    img: `/testimoni/kos/Testimoni - PRAT 3 - Testimoni - ${i + 46}.webp`,
+  const properties = Array.from({ length: 14 }).map((_, i) => ({
+    img: `/testimoni/kos/Testimoni - ${i + 1}.webp`,
   }));
 
   /* ================= CENTER HELPER ================= */
