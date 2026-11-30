@@ -9,16 +9,16 @@ import { Sparkles, Tag, CheckCircle, Zap, Gift } from "lucide-react";
 // MARQUEE ITEMS
 // ========================
 const marqueeItems = [
-  { label: "Diskon 5%", icon: <Tag size={14} /> },
-  { label: "Hemat 15%", icon: <Sparkles size={14} /> },
+  { label: "Diskon 25%", icon: <Tag size={14} /> },
+  { label: "Hemat 25%", icon: <Sparkles size={14} /> },
   { label: "TikTok + Instagram", icon: <Zap size={14} /> },
   { label: "Paket Hemat Tersedia", icon: <Gift size={14} /> },
-  { label: "Promo Oktober", icon: <CheckCircle size={14} /> },
-  { label: "Diskon 5%", icon: <Tag size={14} /> },
-  { label: "Hemat 15%", icon: <Sparkles size={14} /> },
+  { label: "Promo Desember", icon: <CheckCircle size={14} /> },
+  { label: "Diskon 25%", icon: <Tag size={14} /> },
+  { label: "Hemat 25%", icon: <Sparkles size={14} /> },
   { label: "TikTok + Instagram", icon: <Zap size={14} /> },
   { label: "Paket Hemat Tersedia", icon: <Gift size={14} /> },
-  { label: "Promo Oktober", icon: <CheckCircle size={14} /> },
+  { label: "Promo Desember", icon: <CheckCircle size={14} /> },
 ];
 
 // ========================
@@ -27,9 +27,9 @@ const marqueeItems = [
 
 function MarqueeStrip() {
   return (
-    <div className="relative w-full overflow-hidden bg-[#495C29] py-3 select-none">
-      <div className="absolute left-0 top-0 h-full w-16 bg-gradient-to-r from-[#495C29] to-transparent z-10 pointer-events-none" />
-      <div className="absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-[#495C29] to-transparent z-10 pointer-events-none" />
+    <div className="relative w-full overflow-hidden bg-[#B80E0B] py-3 select-none">
+      <div className="absolute left-0 top-0 h-full w-16 bg-gradient-to-r from-[#B80E0B] to-transparent z-10 pointer-events-none" />
+      <div className="absolute right-0 top-0 h-full w-16 bg-gradient-to-l from-[#B80E0B] to-transparent z-10 pointer-events-none" />
 
       <div className="flex w-max animate-marquee">
         {[...Array(4)].map((_, dupIdx) => (
@@ -77,12 +77,12 @@ export default function PromoSection() {
       <div className="flex flex-col items-center mx-auto px-4 md:px-8 py-16 md:py-24 w-full max-w-[1280px]">
         {/* Header */}
         <div className="flex flex-col items-center mb-12 text-center">
-          <h3 className={cn("mb-2 font-bold text-[#495C29] text-sm md:text-base transition-all duration-700 ease-out", isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>Promo & Event</h3>
+          <h3 className={cn("mb-2 font-bold text-[#B80E0B] text-sm md:text-base transition-all duration-700 ease-out", isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>Promo & Event</h3>
           <h2 className={cn("mb-4 font-bold text-slate-900 text-3xl md:text-5xl tracking-tight transition-all duration-700 ease-out delay-150", isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>
-            Penawaran Spesial November
+            December New Year Sale
           </h2>
           <p className={cn("font-medium text-zinc-500 text-sm md:text-base transition-all duration-700 max-w-[1280px] ease-out delay-300", isVisible ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0")}>
-            Promo terbatas ! Gabungkan layanan kami dan hemat lebih banyak sekarang juga.
+            Celebrate Christmas and New Year with our special promotion!
           </p>
         </div>
 
