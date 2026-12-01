@@ -102,7 +102,7 @@ const BONUS_OPTIONS = [
 const DISCOUNT_INCLUDES_ADDONS = true; // false = add-on tidak ikut dihitung/didiskon
 const BONUS_REQUIRES_BUNDLE = false; // true = bonus hanya untuk bundling
 const EXTRA_INCLUSIVE = true; // false = "di atas" Rp1.500.000 (harus lebih), true = tepat Rp1.500.000 sudah dapat
-const BONUS_INCLUSIVE = true; // true = tepat bonusMin sudah dapat (>=), false = harus lebih (>)
+const BONUS_INCLUSIVE = false; // true = tepat bonusMin sudah dapat (>=), false = harus lebih (>)
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 // ==========================================================
