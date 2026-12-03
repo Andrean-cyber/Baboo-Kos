@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://babookos.com"),
 
   title: {
-    default: "Baboo Kos - Cari Kos Tanpa Ribet",
+    default: "Baboo Kos",
     template: "%s | Baboo Kos",
   },
 
@@ -103,7 +103,7 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   name: "Baboo Kos",
-  alternateName: "Baboo Kos", // Ubah dari "BabooKos" menjadi "Baboo Kos Indonesia"
+  alternateName: ["Baboo Kos Indonesia", "Baboo Kos Official"], // Ubah dari "BabooKos" menjadi "Baboo Kos Indonesia"
   url: "https://babookos.com/",
   logo: "https://babookos.com/icon.png",
   sameAs: [
