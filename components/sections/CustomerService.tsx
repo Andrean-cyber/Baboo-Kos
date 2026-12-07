@@ -16,9 +16,9 @@ const digitalChannels = [
   },
   {
     title: "Email Support",
-    value: "babookos@gmail.com",
+    value: "babookosofficial@gmail.com",
     desc: "Saluran resmi pengajuan penghapusan data, kendala teknis akun, dan S&K.",
-    link: "mailto:babookos@gmail.com",
+    link: "mailto:babookosofficial@gmail.com",
     icon: <Mail size={18} />,
   }
 ];

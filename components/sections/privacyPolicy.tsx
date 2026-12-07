@@ -352,7 +352,7 @@ export default function PrivacyPolicy() {
                 <div className="p-2 bg-zinc-200 text-zinc-700 rounded-xl"><Mail size={16} /></div>
                 <div>
                   <span className="text-[10px] text-zinc-400 block font-medium">Email Support</span>
-                  <a href="mailto:babookos@gmail.com" className="text-xs font-bold text-zinc-800 hover:underline">babookos@gmail.com</a>
+                  <a href="mailto:babookosofficial@gmail.com" className="text-xs font-bold text-zinc-800 hover:underline">babookosofficial@gmail.com</a>
                 </div>
               </div>
             </div>
