@@ -55,42 +55,15 @@ const addOns = [
 ];
 
 // ==========================================================
-// KONFIGURASI PROMO (otomatis mati setelah tanggal berakhir)
+// KONFIGURASI PROMO (tanpa tanggal: tampil terus sampai diubah/dihapus manual)
 // ==========================================================
-type Promo = {
-  name: string;
-  start: Date | null; // null = langsung aktif; isi tanggal kalau mau dikunci sampai waktunya
-  end: Date; // eksklusif
-  minPurchase: number; // minimal pembelian untuk diskon dasar
-  minRate: number; // diskon dasar
-  bundleRate: number; // diskon tambahan bundling (TikTok + IG Feeds/Reels)
-  extraMin?: number; // belanja di ATAS nominal ini dapat extra diskon
-  extraRate?: number; // besaran extra diskon
-  bonusMin?: number; // minimal belanja untuk 1 bonus gratis
+const PROMO = {
+  name: "New Year New Me",
+  minPurchase: 500000, // minimal pembelian untuk diskon dasar
+  minRate: 0.1, // diskon dasar 10%
+  bundleRate: 0.1, // extra diskon bundling 10% (TikTok + IG Feeds/Reels)
+  bonusMin: 1000000, // ASUMSI: poster tidak menyebut syarat bonus gratis
 };
-
-const PROMOS: Promo[] = [
-  {
-    name: "Special November",
-    start: null, // aktif dari sekarang. Ganti ke new Date("2026-11-01T00:00:00+07:00") jika ingin mulai 1 Nov
-    end: new Date("2026-12-01T00:00:00+07:00"), // s/d 30 Nov 23:59 WIB
-    minPurchase: 500000,
-    minRate: 0.1,
-    bundleRate: 0.1,
-    bonusMin: 1000000,
-  },
-  {
-    name: "New Year Sale",
-    start: new Date("2026-12-01T00:00:00+07:00"),
-    end: new Date("2027-01-01T00:00:00+07:00"), // s/d 31 Des 23:59 WIB
-    minPurchase: 450000,
-    minRate: 0.1,
-    bundleRate: 0.1,
-    extraMin: 1500000, // extra diskon 5% untuk pembelian di atas Rp1.500.000
-    extraRate: 0.05,
-    bonusMin: 1500000, // ASUMSI: poster tidak menyebut syarat bonus
-  },
-];
 
 const BONUS_OPTIONS = [
   { id: "bonus_story", name: "Free Story Instagram" },
@@ -101,8 +74,7 @@ const BONUS_OPTIONS = [
 // Asumsi yang bisa diubah di sini:
 const DISCOUNT_INCLUDES_ADDONS = true; // false = add-on tidak ikut dihitung/didiskon
 const BONUS_REQUIRES_BUNDLE = false; // true = bonus hanya untuk bundling
-const EXTRA_INCLUSIVE = true; // false = "di atas" Rp1.500.000 (harus lebih), true = tepat Rp1.500.000 sudah dapat
-const BONUS_INCLUSIVE = false; // true = tepat bonusMin sudah dapat (>=), false = harus lebih (>)
+const BONUS_INCLUSIVE = true; // true = tepat bonusMin sudah dapat (>=), false = harus lebih (>)
 
 const pct = (r: number) => `${Math.round(r * 100)}%`;
 // ==========================================================
@@ -136,13 +108,6 @@ function SimulationContent() {
     );
     if (sectionRef.current) observer.observe(sectionRef.current);
     return () => observer.disconnect();
-  }, []);
-
-  // Jam berjalan agar promo otomatis ganti/mati tanpa refresh
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 60_000);
-    return () => clearInterval(t);
   }, []);
 
   // STATES
@@ -197,29 +162,22 @@ function SimulationContent() {
 
   const hasSelectedPackages = selectedPackages.length > 0;
 
-  // PROMO AKTIF (otomatis sesuai tanggal)
-  const activePromo = PROMOS.find((p) => (!p.start || now >= p.start) && now < p.end) ?? null;
+  // PROMO (selalu aktif, tanpa batas waktu)
   const promoBase = DISCOUNT_INCLUDES_ADDONS ? subtotal : packagesSubtotal;
-  const canDiscount = !!activePromo && hasSelectedPackages;
+  const canDiscount = hasSelectedPackages;
 
-  const minPurchase = activePromo?.minPurchase ?? 0;
-  const minLabel = pct(activePromo?.minRate ?? 0);
-  const bundleLabel = pct(activePromo?.bundleRate ?? 0);
+  const minPurchase = PROMO.minPurchase;
+  const minLabel = pct(PROMO.minRate);
+  const bundleLabel = pct(PROMO.bundleRate);
 
-  const bundleDiscount = canDiscount && isBundle ? Math.round(promoBase * activePromo!.bundleRate) : 0;
-  const minPurchaseDiscount = canDiscount && promoBase >= minPurchase ? Math.round(promoBase * activePromo!.minRate) : 0;
+  const bundleDiscount = canDiscount && isBundle ? Math.round(promoBase * PROMO.bundleRate) : 0;
+  const minPurchaseDiscount = canDiscount && promoBase >= minPurchase ? Math.round(promoBase * PROMO.minRate) : 0;
 
-  const extraMin = activePromo?.extraMin;
-  const extraRate = activePromo?.extraRate ?? 0;
-  const extraLabel = pct(extraRate);
-  const reachedExtraAmount = !!extraMin && (EXTRA_INCLUSIVE ? promoBase >= extraMin : promoBase > extraMin);
-  const extraDiscount = canDiscount && reachedExtraAmount ? Math.round(promoBase * extraRate) : 0;
-
-  const discount = bundleDiscount + minPurchaseDiscount + extraDiscount;
+  const discount = bundleDiscount + minPurchaseDiscount;
   const total = subtotal - discount;
 
   // BONUS GRATIS
-  const bonusMin = activePromo?.bonusMin;
+  const bonusMin = PROMO.bonusMin;
   const reachedBonusAmount = !!bonusMin && (BONUS_INCLUSIVE ? promoBase >= bonusMin : promoBase > bonusMin);
   const bonusEligible = canDiscount && reachedBonusAmount && (!BONUS_REQUIRES_BUNDLE || isBundle);
   const activeBonus = bonusEligible ? (BONUS_OPTIONS.find((b) => b.id === selectedBonus) ?? null) : null;
@@ -263,17 +221,14 @@ function SimulationContent() {
     // === TOTAL SECTION ===
     message += `Subtotal: Rp${formatPrice(subtotal)}\n`;
 
-    if (activePromo && discount > 0) {
-      message += `Promo: ${activePromo.name}\n`;
+    if (discount > 0) {
+      message += `Promo: ${PROMO.name}\n`;
     }
     if (bundleDiscount > 0) {
       message += `Diskon Bundling (${bundleLabel}): -Rp${formatPrice(bundleDiscount)}\n`;
     }
     if (minPurchaseDiscount > 0) {
       message += `Diskon ${minLabel} (min. Rp${formatPrice(minPurchase)}): -Rp${formatPrice(minPurchaseDiscount)}\n`;
-    }
-    if (extraDiscount > 0) {
-      message += `Extra Diskon ${extraLabel} (di atas Rp${formatPrice(extraMin!)}): -Rp${formatPrice(extraDiscount)}\n`;
     }
     if (activeBonus) {
       message += `Bonus Gratis: ${activeBonus.name}\n`;
@@ -471,19 +426,13 @@ function SimulationContent() {
               })}
             </div>
 
-            {/* BANNER PROMO (hanya tampil saat promo aktif) */}
-            {activePromo && (
+            {/* BANNER PROMO */}
+            {(
               <div className="flex items-center gap-2 bg-[#F6F8F3] p-3 border border-[#E3EBCB] rounded-lg">
                 <Info size={16} className="text-[#495C29] shrink-0" />
                 <p className="text-[11px] text-zinc-600 md:text-xs">
-                  <span className="font-bold">{activePromo.name}:</span> diskon <span className="font-bold">{minLabel}</span> untuk pembelian minimal Rp{formatPrice(minPurchase)}, ditambah{" "}
+                  <span className="font-bold">{PROMO.name}:</span> diskon <span className="font-bold">{minLabel}</span> untuk pembelian minimal Rp{formatPrice(minPurchase)}, ditambah{" "}
                   <span className="font-bold">{bundleLabel}</span> untuk bundling TikTok + Instagram (Reels/Feeds)
-                  {extraMin && (
-                    <>
-                      {" "}
-                      dan extra <span className="font-bold">{extraLabel}</span> untuk pembelian di atas Rp{formatPrice(extraMin)}
-                    </>
-                  )}
                   {bonusMin && (
                     <>
                       {" "}
@@ -617,13 +566,6 @@ function SimulationContent() {
               </p>
             )}
 
-            {/* HINT MENUJU EXTRA DISKON */}
-            {canDiscount && !!extraMin && !reachedExtraAmount && promoBase >= minPurchase && (
-              <p className="mt-4 text-[10px] text-white/60 text-center">
-                Tambah belanja Rp{formatPrice(extraMin - promoBase + (EXTRA_INCLUSIVE ? 0 : 1))} lagi untuk extra diskon {extraLabel}!
-              </p>
-            )}
-
             {/* HINT MENUJU BONUS */}
             {canDiscount && !!bonusMin && !reachedBonusAmount && promoBase >= minPurchase && (
               <p className="mt-4 text-[10px] text-white/60 text-center">
@@ -678,12 +620,6 @@ function SimulationContent() {
                 <div className="flex justify-between text-[#B3CF58]">
                   <span>Diskon {minLabel}</span>
                   <span className="font-bold">- Rp{formatPrice(minPurchaseDiscount)}</span>
-                </div>
-              )}
-              {extraDiscount > 0 && (
-                <div className="flex justify-between text-[#B3CF58]">
-                  <span>Extra Diskon {extraLabel}</span>
-                  <span className="font-bold">- Rp{formatPrice(extraDiscount)}</span>
                 </div>
               )}
               {activeBonus && (

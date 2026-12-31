@@ -3,8 +3,8 @@ import "./globals.css";
 import Navbar from "@/components/sections/Navbar";
 import ScrollToTop from "@/components/sections/ScrollToTop";
 // import ConfettiIndependence from "@/components/sections/ConfettiIndependence";
-import SnowEffect from "@/components/sections/SnowEffect";
-import FireworksEffect from "@/components/sections/FireworksEffect";
+// import SnowEffect from "@/components/sections/SnowEffect";
+// import FireworksEffect from "@/components/sections/FireworksEffect";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://babookos.com"),
@@ -138,8 +138,8 @@ export default function RootLayout({
         />
 
         {/* <ConfettiIndependence /> */}
-        <SnowEffect />
-        <FireworksEffect always={true} minDelay={700} maxDelay={1800} launchOnClick={true} />
+        {/* <SnowEffect />
+        <FireworksEffect always={true} minDelay={700} maxDelay={1800} launchOnClick={true} /> */}
         <Navbar />
         {children}
         <ScrollToTop />

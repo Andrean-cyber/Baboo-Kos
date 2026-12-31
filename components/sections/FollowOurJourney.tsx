@@ -192,14 +192,14 @@ export default function FollowOurJourney() {
             <div className="flex items-center gap-6 text-center shrink-0">
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={2751} />
+                  <CountUp end={2874} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Posts</span>
               </div>
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={260} suffix="K" />
+                  <CountUp end={262} suffix="K" />
                 </span>
                 <span className="text-[10px] text-zinc-500">Followers</span>
               </div>
@@ -268,14 +268,14 @@ export default function FollowOurJourney() {
             <div className="flex items-center gap-6 text-center shrink-0">
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={12} />
+                  <CountUp end={13} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Following</span>
               </div>
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={109.7} suffix="K" />
+                  <CountUp end={109.2} suffix="K" />
                 </span>
                 <span className="text-[10px] text-zinc-500">Followers</span>
               </div>
@@ -339,7 +339,7 @@ export default function FollowOurJourney() {
 
             <div>
               <h4 className="font-bold text-zinc-900 text-sm lg:text-lg leading-none">
-                <CountUp end={260} suffix="K" />
+                <CountUp end={262} suffix="K" />
               </h4>
               <p className="mt-1 font-medium text-[9px] lg:text-[10px] text-zinc-500">Instagram</p>
             </div>
@@ -352,7 +352,7 @@ export default function FollowOurJourney() {
 
             <div>
               <h4 className="font-bold text-zinc-900 text-sm lg:text-lg leading-none">
-                <CountUp end={109.7} suffix="K" />
+                <CountUp end={109.2} suffix="K" />
               </h4>
               <p className="mt-1 font-medium text-[9px] lg:text-[10px] text-zinc-500">TikTok</p>
             </div>

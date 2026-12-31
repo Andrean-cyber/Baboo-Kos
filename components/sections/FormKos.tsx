@@ -1,8 +1,37 @@
 "use client";
 
-import { Check, Calendar, Info, Search, ShieldCheck, Clock, Handshake, Star } from "lucide-react";
+import { Check, Calendar, Info, Search, ShieldCheck, Clock, Handshake } from "lucide-react";
 import { useRef, useState, useEffect } from "react";
 import { cn } from "@/lib/utils";
+
+const BANNED_WORDS = ["anjing", "bangsat", "kontol", "memek", "ngentot", "tai", "bajingan", "goblok"];
+
+const FACILITY_OPTIONS = [
+  { value: "Kamar Mandi Dalam", label: "KM Dalam" },
+  { value: "Kamar Mandi Luar", label: "KM Luar" },
+  { value: "Fully Furnished", label: "Furnished" },
+  { value: "Water Heater", label: "Water Heater" },
+  { value: "AC", label: "AC" },
+  { value: "Listrik Token", label: "Token Listrik" },
+  { value: "Dapur Bersama", label: "Dapur Bersama" },
+  { value: "Parkir", label: "Parkir" },
+  { value: "Akses 24 Jam", label: "Akses 24 Jam" },
+];
+
+// Dicocokkan per kata utuh, supaya "lantai", "santai", "pantai" tidak ikut terblokir
+const containsBadWord = (text: string) => {
+  const words = text.toLowerCase().split(/[^a-z]+/);
+  return words.some((word) => BANNED_WORDS.includes(word));
+};
+
+// Tanggal hari ini menurut zona waktu perangkat user (bukan UTC)
+const getLocalToday = () => {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = String(now.getMonth() + 1).padStart(2, "0");
+  const day = String(now.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+};
 
 export default function KosCriteriaSection() {
   const [name, setName] = useState("");
@@ -18,42 +47,21 @@ export default function KosCriteriaSection() {
   const [date, setDate] = useState("");
   const formattedDate = date ? date.split("-").reverse().join("-") : "-";
   const [notes, setNotes] = useState("");
-  const today = new Date().toISOString().split("T")[0];
-  const formatRupiah = (value: string) => {
-    // Hanya angka
-    const number = value.replace(/\D/g, "");
+  const [today, setToday] = useState("");
 
-    // Tambahkan titik setiap 3 digit
-    return new Intl.NumberFormat("id-ID").format(Number(number || 0));
-  };
-  const bannedWords = ["anjing", "bangsat", "kontol", "memek", "ngentot", "tai", "bajingan", "goblok"];
-  const facilityOptions = [
-  { value: "Kamar Mandi Dalam", label: "KM Dalam" },
-  { value: "Kamar Mandi Luar", label: "KM Luar" },
-  { value: "Fully Furnished", label: "Furnished" },
-  { value: "Water Heater", label: "Water Heater" },
-  { value: "AC", label: "AC" },
-  { value: "Listrik Token", label: "Token Listrik" },
-  { value: "Dapur Bersama", label: "Dapur Bersama" },
-  { value: "Parkir", label: "Parkir" },
-  { value: "Akses 24 Jam", label: "Akses 24 Jam" },
-];
+  const isFormValid = Boolean(name.trim() && city.trim() && location.trim() && gender && recommendation && date);
 
-  const containsBadWord = (text: string) => {
-    const normalized = text.toLowerCase().replace(/[^a-z]/g, "");
-
-    return bannedWords.some((word) => normalized.includes(word));
-  };
-
-  const isFormValid = name.trim() !== "" && city.trim() !== "" && location.trim() !== "" && gender && recommendation && date;
   const handleSubmit = () => {
+    if (!isFormValid) return;
+
     if (containsBadWord(notes)) {
       alert("Catatan tambahan mengandung kata yang tidak diperbolehkan.");
       return;
     }
 
-    if (!gender || !recommendation) {
-      alert("Silakan lengkapi jenis kos dan jumlah rekomendasi.");
+    // Atribut min tidak mencegah tanggal lampau yang diketik manual
+    if (date < getLocalToday()) {
+      alert("Rencana tanggal huni tidak boleh sebelum hari ini.");
       return;
     }
 
@@ -62,15 +70,15 @@ export default function KosCriteriaSection() {
       "",
       "Saya ingin mencari kos dengan kriteria berikut:",
       "",
-      `*Nama:* ${name}`,
+      `*Nama:* ${name.trim()}`,
       `*Jenis Kos:* ${gender}`,
-      `*Kabupaten/Kota:* ${city}`,
-      `*Lokasi Spesifik:* ${location}`,
+      `*Kabupaten/Kota:* ${city.trim()}`,
+      `*Lokasi Spesifik:* ${location.trim()}`,
       `*Fasilitas:* ${facilities.length > 0 ? facilities.join(", ") : "Tidak ada preferensi khusus"}`,
       `*Budget per Bulan:* ${budget ? `Rp ${Number(budget).toLocaleString("id-ID")}` : "-"}`,
       `*Jumlah Rekomendasi:* ${recommendation} Kos`,
       `*Rencana Tanggal Huni:* ${formattedDate}`,
-      `*Catatan Tambahan:* ${notes || "-"}`,
+      `*Catatan Tambahan:* ${notes.trim() || "-"}`,
       "",
       "Terima kasih",
     ].join("\n");
@@ -79,12 +87,18 @@ export default function KosCriteriaSection() {
     const phone = "6287785338441";
     const url = `https://wa.me/${phone}?text=${encoded}`;
 
-    window.open(url, "_blank");
+    window.open(url, "_blank", "noopener,noreferrer");
   };
 
   const toggleFacility = (item: string) => {
     setFacilities((prev) => (prev.includes(item) ? prev.filter((f) => f !== item) : [...prev, item]));
   };
+
+  // Diisi di browser agar tidak terjadi hydration mismatch
+  useEffect(() => {
+    setToday(getLocalToday());
+  }, []);
+
   useEffect(() => {
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -118,7 +132,7 @@ export default function KosCriteriaSection() {
 
       <div className="max-w-7xl mx-auto grid lg:grid-cols-[1fr_420px] gap-10">
         {/* ================= LEFT FORM ================= */}
-        <div className="bg-white rounded-[2rem] p-10 shadow-sm border border-zinc-100">
+        <div className="bg-white rounded-[2rem] p-6 md:p-10 shadow-sm border border-zinc-100">
           <h3 className="font-bold text-[#495C29] text-lg mb-10 text-center">FORM KRITERIA KOS CUSTOMERS BABOO KOS</h3>
 
           <div className="grid md:grid-cols-2 gap-8">
@@ -129,7 +143,7 @@ export default function KosCriteriaSection() {
               <label className="block mb-3 text-sm font-bold text-zinc-800">Jenis Kos</label>
               <div className="flex flex-wrap gap-3 text-zinc-800">
                 {["Putra", "Putri", "Pasutri", "Campur"].map((item) => (
-                  <button key={item} onClick={() => setGender(item)} className={cn("flex-1 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm", gender === item ? "border-[#495C29] bg-[#EEF3E8]" : "border-zinc-200")}>
+                  <button type="button" key={item} aria-pressed={gender === item} onClick={() => setGender(item)} className={cn("flex-1 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm", gender === item ? "border-[#495C29] bg-[#EEF3E8]" : "border-zinc-200")}>
                     <span className={cn("w-4 h-4 rounded-full border flex items-center justify-center", gender === item ? "border-[#495C29]" : "border-zinc-300")}>
                       {gender === item && <span className="w-2 h-2 bg-[#495C29] rounded-full" />}
                     </span>
@@ -139,7 +153,7 @@ export default function KosCriteriaSection() {
               </div>
             </div>
 
-            <Input label="Kabupaten / Kota Kos" placeholder="Pilih kabupaten / kota" value={city} onChange={setCity} />
+            <Input label="Kabupaten / Kota Kos" placeholder="Contoh: Sleman" value={city} onChange={setCity} />
 
             <Input label="Lokasi spesifik yang diharapkan" placeholder="Contoh: Dekat kampus UGM, Seturan" value={location} onChange={setLocation} />
           </div>
@@ -149,25 +163,18 @@ export default function KosCriteriaSection() {
             <label className="block text-sm font-bold mb-4 text-zinc-800">Fasilitas yang diinginkan</label>
 
             <div className="grid grid-cols-2 md:grid-cols-3 gap-3 text-zinc-800">
-  {facilityOptions.map(({ value, label }) => {
-    const active = facilities.includes(value);
-    return (
-      <button
-        key={value}
-        onClick={() => toggleFacility(value)}
-        className={cn(
-          "flex items-center gap-2 px-3 py-3 rounded-xl border text-xs lg:text-sm text-left w-full",
-          active ? "border-[#495C29] bg-[#EEF3E8]" : "border-zinc-200"
-        )}
-      >
-        <span className={cn("w-5 h-5 shrink-0 rounded-full border flex items-center justify-center", active ? "bg-[#495C29] border-[#495C29]" : "border-zinc-300")}>
-          {active && <Check size={14} className="text-white" />}
-        </span>
-        <span className="truncate">{label}</span>
-      </button>
-    );
-  })}
-</div>
+              {FACILITY_OPTIONS.map(({ value, label }) => {
+                const active = facilities.includes(value);
+                return (
+                  <button type="button" key={value} aria-pressed={active} onClick={() => toggleFacility(value)} className={cn("flex items-center gap-2 px-3 py-3 rounded-xl border text-xs lg:text-sm text-left w-full", active ? "border-[#495C29] bg-[#EEF3E8]" : "border-zinc-200")}>
+                    <span className={cn("w-5 h-5 shrink-0 rounded-full border flex items-center justify-center", active ? "bg-[#495C29] border-[#495C29]" : "border-zinc-300")}>
+                      {active && <Check size={14} className="text-white" />}
+                    </span>
+                    <span className="truncate">{label}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* ================= BUDGET & REKOMENDASI ================= */}
@@ -181,11 +188,8 @@ export default function KosCriteriaSection() {
                 <input
                   type="text"
                   inputMode="numeric"
-                  value={budget ? new Intl.NumberFormat("id-ID").format(Number(budget)) : ""}
-                  onChange={(e) => {
-                    const raw = e.target.value.replace(/\D/g, "");
-                    setBudget(raw);
-                  }}
+                  value={budget ? Number(budget).toLocaleString("id-ID") : ""}
+                  onChange={(e) => setBudget(e.target.value.replace(/\D/g, "").slice(0, 12))}
                   placeholder="Contoh: 1.500.000"
                   className="w-full px-4 py-3 outline-none text-zinc-800"
                 />
@@ -197,7 +201,9 @@ export default function KosCriteriaSection() {
               <div className="flex gap-4">
                 {["3", "4"].map((num) => (
                   <button
+                    type="button"
                     key={num}
+                    aria-pressed={recommendation === num}
                     onClick={() => setRecommendation(num)}
                     className={cn("flex-1 flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm text-zinc-800", recommendation === num ? "border-[#495C29] bg-[#EEF3E8]" : "border-zinc-200")}
                   >
@@ -235,6 +241,7 @@ export default function KosCriteriaSection() {
 
           {/* ================= BUTTON ================= */}
           <button
+            type="button"
             onClick={handleSubmit}
             disabled={!isFormValid}
             className={cn("mt-14 w-full py-4 rounded-2xl font-bold text-lg transition-all shadow-md", isFormValid ? "bg-[#495C29] hover:bg-[#3e4f23] text-white" : "bg-zinc-300 text-zinc-500 cursor-not-allowed")}
@@ -261,7 +268,6 @@ export default function KosCriteriaSection() {
 
               <div className="mt-6 pt-4 lg:mt-10 lg:pt-6 border-t border-white/20">
                 <div className="flex items-center justify-center gap-2 lg:justify-start lg:gap-3 text-center lg:text-left">
-
                   <div>
                     <p className="text-sm">Rata-rata rekomendasi</p>
                     <p className="font-bold text-lg">dikirim dalam 2-6 hari</p>
@@ -283,7 +289,7 @@ export default function KosCriteriaSection() {
             <ul className="text-sm text-zinc-600 space-y-2 list-disc pl-5">
               <li>Kriteria dan budget harus realistis.</li>
               <li>Kami proses sesuai isi form.</li>
-              <li>Form ini akan di konsultasikan ulang oleh admin whatsapp Baboo Kos.</li>
+              <li>Form ini akan dikonsultasikan ulang oleh admin WhatsApp Baboo Kos.</li>
               <li>Customer Service Baboo Kos akan menghubungi Anda melalui WhatsApp dari nomor operasional tim kami.</li>
             </ul>
           </div>

@@ -191,21 +191,21 @@ export default function FollowOurJourney() {
             <div className="flex items-center gap-6 text-center shrink-0">
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={199} />
+                  <CountUp end={215} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Posts</span>
               </div>
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={2099} />
+                  <CountUp end={2188} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Followers</span>
               </div>
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={2} />
+                  <CountUp end={3} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Following</span>
               </div>
@@ -276,14 +276,14 @@ export default function FollowOurJourney() {
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={7367} />
+                  <CountUp end={7399} />
                 </span>
                 <span className="text-[10px] text-zinc-500">Followers</span>
               </div>
 
               <div className="flex flex-col">
                 <span className="font-bold text-zinc-900 text-sm">
-                  <CountUp end={134.1} suffix="rb" />
+                  <CountUp end={134.7} suffix="rb" />
                 </span>
                 <span className="text-[10px] text-zinc-500">Likes</span>
               </div>
@@ -342,7 +342,7 @@ export default function FollowOurJourney() {
       
                   <div>
                     <h4 className="font-bold text-zinc-900 text-sm lg:text-lg leading-none">
-                      <CountUp end={2099} />
+                      <CountUp end={2188} />
                     </h4>
                     <p className="mt-1 font-medium text-[9px] lg:text-[10px] text-zinc-500">Instagram</p>
                   </div>
@@ -355,7 +355,7 @@ export default function FollowOurJourney() {
       
                   <div>
                     <h4 className="font-bold text-zinc-900 text-sm lg:text-lg leading-none">
-                      <CountUp end={7367} suffix="K" />
+                      <CountUp end={7399} suffix="K" />
                     </h4>
                     <p className="mt-1 font-medium text-[9px] lg:text-[10px] text-zinc-500">TikTok</p>
                   </div>
@@ -368,7 +368,7 @@ export default function FollowOurJourney() {
       
                   <div>
                     <h4 className="font-bold text-zinc-900 text-sm lg:text-lg leading-none">
-                      <CountUp end={134.1} suffix="rb" />
+                      <CountUp end={134.7} suffix="rb" />
                     </h4>
                     <p className="mt-1 font-medium text-[9px] lg:text-[10px] text-zinc-500">Likes</p>
                   </div>
