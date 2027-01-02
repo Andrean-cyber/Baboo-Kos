@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import "./globals.css";
 import Navbar from "@/components/sections/Navbar";
 import ScrollToTop from "@/components/sections/ScrollToTop";
-// import ConfettiIndependence from "@/components/sections/ConfettiIndependence";
-// import SnowEffect from "@/components/sections/SnowEffect";
-// import FireworksEffect from "@/components/sections/FireworksEffect";
+import ConfettiIndependence from "@/components/effects/ConfettiIndependence";
+// import SnowEffect from "@/components/effects/SnowEffect";
+// import FireworksEffect from "@/components/effects/FireworksEffect";
+import GymEffect from "@/components/effects/GymEffect"
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://babookos.com"),
@@ -137,9 +138,12 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: toJsonLd(organizationSchema) }}
         />
 
-        {/* <ConfettiIndependence /> */}
+        <ConfettiIndependence />
         {/* <SnowEffect />
         <FireworksEffect always={true} minDelay={700} maxDelay={1800} launchOnClick={true} /> */}
+        <GymEffect />
+        <GymEffect months={[1]} duration={8000} />
+        <GymEffect colors={["#FF0000", "#FFFFFF"]} /> 
         <Navbar />
         {children}
         <ScrollToTop />

@@ -20,10 +20,10 @@ const WIDGET_HEIGHT = Math.round(WIDGET_WIDTH * (COMP_H / COMP_W));
 
 // x, y = pojok kiri atas; w, h = ukuran gambar (skala 510x536).
 const LAYERS = {
-  title:  { src: "/popup/januari/title.webp",  x: 100,  y: 40,  w: 350, h: 326 },
+  title:  { src: "/popup/januari/title.webp",  x: 100,  y: -10,  w: 300, h: 326 },
   podium: { src: "/popup/januari/podium.webp", x: 10,  y: 301, w: 500, h: 235 },
-  sayap:  { src: "/popup/januari/sayap.webp",  x: 190, y: 280, w: 220, h: 68 },
-  elang:  { src: "/popup/januari/elang.webp",  x: 160, y: 298, w: 220, h: 185 },
+  dumbble:  { src: "/popup/januari/dumbble.webp",  x: 139, y: 210, w: 220, h: 68 },
+  person:  { src: "/popup/januari/person.webp",  x: 140, y: 210, w: 220, h: 185 },
 };
 
 type Layer = (typeof LAYERS)[keyof typeof LAYERS];
@@ -193,14 +193,14 @@ export default function PopUpPromo() {
             onReady={handleReady}
           />
 
-          {/* Elang dan sayap muncul bareng, lalu hanya sayap yang bergerak */}
-          <div className={`absolute inset-0 ${ready ? "promo-elang" : ""}`}>
+          {/* Person dan dumbble muncul bareng, lalu hanya dumbble yang bergerak */}
+          <div className={`absolute inset-0 ${ready ? "promo-person" : ""}`}>
+            <PromoImage layer={LAYERS.person} onReady={handleReady} />
             <PromoImage
-              layer={LAYERS.sayap}
-              className={ready ? "promo-sayap" : ""}
+              layer={LAYERS.dumbble}
+              className={ready ? "promo-dumbble" : ""}
               onReady={handleReady}
             />
-            <PromoImage layer={LAYERS.elang} onReady={handleReady} />
           </div>
         </Link>
       </div>

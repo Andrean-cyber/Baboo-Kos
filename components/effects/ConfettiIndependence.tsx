@@ -12,7 +12,9 @@ export default function ConfettiIndependence() {
       spread: 360,
       ticks: 60,
       zIndex: 9999,
-      colors: ["#FF0000", "#FFFFFF"], // merah & putih
+      // colors: ["#FF0000", "#FFFFFF"], // merah & putih
+      colors: ["#506232", "#eab308"], // kuning & hijau
+      
     }
 
     const randomInRange = (min: number, max: number) =>

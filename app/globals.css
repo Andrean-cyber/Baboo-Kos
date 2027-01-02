@@ -50,7 +50,7 @@ body {
 }
 
 /* =========================
-   VIEW TRANSITIONS — DISABLED
+   VIEW TRANSITIONS â€” DISABLED
 ========================= */
 
 ::view-transition-old(root),
@@ -180,7 +180,7 @@ img {
 }
 
 /* =========================================================
-   POPUP PROMO — DESEMBER (santa, snow, title)
+   POPUP PROMO â€” DESEMBER (santa, snow, title)
 ========================================================= */
 
 /* [Desember] Fade in (santa & snow) */
@@ -266,19 +266,19 @@ img {
 }
 
 /* =========================================================
-   POPUP PROMO — JANUARI (podium, elang, sayap, title)
+   POPUP PROMO JANUARI (podium, person, dumbble, title)
 ========================================================= */
 
-/* [Januari] Muncul sekali (podium & elang) */
+/* [Januari] Muncul sekali (podium & person) */
 @keyframes promo-muncul {
   from { opacity: 0; scale: 0.92; }
   to   { opacity: 1; scale: 1; }
 }
 
-/* [Januari] Sayap melambai */
-@keyframes promo-lambai {
+/* [Januari] Dumbble miring pelan: 0deg -> -8deg -> 0deg */
+@keyframes promo-miring {
   0%, 100% { rotate: 0deg; }
-  50%      { rotate: -18deg; }
+  50%      { rotate: 8deg; }
 }
 
 /* [Januari] Glitch masuk untuk title */
@@ -332,14 +332,14 @@ img {
 
 /* [Januari] Class */
 .promo-podium,
-.promo-elang {
+.promo-person {
   animation: promo-muncul 0.7s ease-out both;
 }
 
-/* Poros sayap di pangkal (kanan bawah) */
-.promo-sayap {
-  transform-origin: 90% 85%;
-  animation: promo-lambai 0.9s 0.7s ease-in-out infinite;
+/* Dumbble mulai miring setelah muncul */
+.promo-dumbble {
+  transform-origin: center;
+  animation: promo-miring 2.4s ease-in-out 0.7s infinite;
 }
 
 /* Glitch dulu (0.9s), setelah itu goyang terus */
@@ -351,8 +351,8 @@ img {
 
 @media (prefers-reduced-motion: reduce) {
   .promo-podium,
-  .promo-elang,
-  .promo-sayap,
+  .promo-person,
+  .promo-dumbble,
   .promo-title {
     animation: none;
   }
