@@ -20,10 +20,10 @@ const WIDGET_HEIGHT = Math.round(WIDGET_WIDTH * (COMP_H / COMP_W));
 
 // x, y = pojok kiri atas; w, h = ukuran gambar (skala 510x536).
 const LAYERS = {
-  title:  { src: "/popup/januari/title.webp",  x: 100,  y: -10,  w: 300, h: 326 },
-  podium: { src: "/popup/januari/podium.webp", x: 10,  y: 301, w: 500, h: 235 },
-  dumbble:  { src: "/popup/januari/dumbble.webp",  x: 139, y: 210, w: 220, h: 68 },
-  person:  { src: "/popup/januari/person.webp",  x: 140, y: 210, w: 220, h: 185 },
+  title:  { src: "/popup/januari/title.webp",  x: 160,  y: -20,  w: 300, h: 326 },
+  podium: { src: "/popup/januari/podium.webp", x: 70,  y: 301, w: 500, h: 235 },
+  dumbble:  { src: "/popup/januari/dumbble.webp",  x: 199, y: 210, w: 220, h: 68 },
+  person:  { src: "/popup/januari/person.webp",  x: 200, y: 210, w: 220, h: 185 },
 };
 
 type Layer = (typeof LAYERS)[keyof typeof LAYERS];
